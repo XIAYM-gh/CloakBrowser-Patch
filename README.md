@@ -11,7 +11,7 @@ This is a license patch for CloakBrowser, allowing fully offline usage.
 This patch is built for:
 
 - Linux x64
-- cloakbrowser-pro 159.0.8154.58.1
+- cloakbrowser-pro `159.0.8154.58.1` (stable) / `159.0.8154.58.5` (preview)
 - `cloakbrowser` library 0.8.1
 
 Will be updated frequently as long as I have enough tokens.
@@ -35,9 +35,23 @@ Then run `pnpm add cloakbrowser@0.8.1 --save-exact`.
 
 ### Patching the Binary
 
-1. Download cloakbrowser using `CLOAKBROWSER_LICENSE_KEY=<key> pnpm exec cloakbrowser install 159.0.8154.58.1`, where a valid licensing key is required.
+1. Download cloakbrowser, where a valid licensing key is required.
 
-2. Execute `node patch-cloakbrowser.mjs`.
+   Stable:
+
+   ```bash
+   CLOAKBROWSER_LICENSE_KEY=<key> pnpm exec cloakbrowser install 159.0.8154.58.1
+   ```
+
+   Preview:
+
+   ```bash
+   CLOAKBROWSER_LICENSE_KEY=<key> CLOAKBROWSER_RELEASE_CHANNEL=preview pnpm exec cloakbrowser install
+   ```
+
+   Preview resolves to `159.0.8154.58.5`. You can also pass an explicit version to `install <version>`.
+
+2. Execute `node patch-cloakbrowser.mjs`. It patches every supported cached build (stable and preview).
 
 All done. This browser is able to run without a key and concurrency/session-lifetime restrictions.
 
@@ -45,6 +59,7 @@ All done. This browser is able to run without a key and concurrency/session-life
 
 - Removed license validity check
 - Allowed to pin to/download a specific binary version
+- Supported stable and preview builds
 
 ## License
 
