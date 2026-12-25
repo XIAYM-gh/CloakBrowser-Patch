@@ -1,8 +1,8 @@
 diff --git a/dist/cli.js b/dist/cli.js
-index 1e43a91e616984342b25db8e58aaa13979d3c996..97a96dc8062714b7571570fd36f8bcc691a73825 100644
+index 1e43a91e616984342b25db8e58aaa13979d3c996..5ac763f841ff28276027f0aaa39ca94d796d5a7b 100644
 --- a/dist/cli.js
 +++ b/dist/cli.js
-@@ -27,13 +27,20 @@ const USAGE = `Usage: cloakbrowser <command>
+@@ -27,13 +27,27 @@ const USAGE = `Usage: cloakbrowser <command>
  Commands:
    login        Save a license key (or get a free key by email)
    logout       Remove the saved license key
@@ -22,11 +22,18 @@ index 1e43a91e616984342b25db8e58aaa13979d3c996..97a96dc8062714b7571570fd36f8bcc6
 +    if (rest.length > 1) {
 +        throw new Error("Usage: cloakbrowser install [version]");
 +    }
-+    const binaryPath = await ensureBinary(undefined, rest[0]);
++    const version = rest[0] ? normalizeRequestedVersion(rest[0]) : undefined;
++    const binaryPath = await ensureBinary(undefined, version);
++    if (version) {
++        const channel = normalizeReleaseChannel();
++        const prefix = channel === "preview" ? "latest_pro_version_preview" : "latest_pro_version";
++        const marker = path.join(getCacheDir(), `${prefix}_${getPlatformTag()}`);
++        fs.writeFileSync(marker, `${version}\n`);
++    }
      console.log(binaryPath);
  }
  function moduleAvailable(name) {
-@@ -596,7 +603,7 @@ async function main() {
+@@ -596,7 +610,7 @@ async function main() {
                  cmdLogout();
                  break;
              case "install":

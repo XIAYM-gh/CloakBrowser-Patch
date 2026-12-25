@@ -3,18 +3,32 @@ import os from "node:os";
 import path from "node:path";
 
 // License-session init entry point per Chromium build; offset is in .text (file offset).
-const PATCHES = {
-  "159.0.8154.58.1": {
-    offset: 0xe48a850 - 0x1000,
-  },
-  "159.0.8154.58.5": {
-    offset: 0xedc5f00 - 0x1000,
-  },
-};
-const ORIGINAL_PROLOGUE = Buffer.from(
+const OLD_PROLOGUE = Buffer.from(
   "554889e54157415641554154534881ecc80000004989f780bf22010000000f84",
   "hex",
 );
+const NEW_PROLOGUE = Buffer.from(
+  "554889e54157415641554154534881ecf80000004989f780bf2c010000000f84",
+  "hex",
+);
+const PATCHES = {
+  "159.0.8154.58.1": {
+    offset: 0xe48a850 - 0x1000,
+    prologue: OLD_PROLOGUE,
+  },
+  "159.0.8154.58.4": {
+    offset: 0xedc5e00 - 0x1000,
+    prologue: OLD_PROLOGUE,
+  },
+  "159.0.8154.58.5": {
+    offset: 0xedc5f00 - 0x1000,
+    prologue: OLD_PROLOGUE,
+  },
+  "159.0.8154.58.6": {
+    offset: 0x155d6cd0 - 0x1000,
+    prologue: NEW_PROLOGUE,
+  },
+};
 const PATCH_OPCODE = Buffer.from([0xc3]);
 const cacheDir =
   process.env.CLOAKBROWSER_CACHE_DIR ||
@@ -24,7 +38,7 @@ function patchBinary(binaryPath, spec) {
   const backupPath = `${binaryPath}.orig`;
   const fd = fs.openSync(binaryPath, "r+");
   try {
-    const head = Buffer.alloc(ORIGINAL_PROLOGUE.length);
+    const head = Buffer.alloc(spec.prologue.length);
     fs.readSync(fd, head, 0, head.length, spec.offset);
 
     if (head[0] === PATCH_OPCODE[0]) {
@@ -32,7 +46,7 @@ function patchBinary(binaryPath, spec) {
       return;
     }
 
-    if (!head.equals(ORIGINAL_PROLOGUE)) {
+    if (!head.equals(spec.prologue)) {
       throw new Error(
         `unexpected bytes at ${spec.offset.toString(16)} in ${binaryPath}`,
       );
