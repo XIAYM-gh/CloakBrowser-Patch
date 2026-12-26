@@ -63,4 +63,4 @@ All done. This browser is able to run without a key and concurrency/session-life
 
 ## License
 
-[MITNC 1.0 License](/LICENSE.txt)
+[MITNC 1.1 License](/LICENSE.txt)
