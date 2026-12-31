@@ -32,6 +32,10 @@ const PATCHES = {
     offset: 0x1569fa30 - 0x1000,
     prologue: NEW_PROLOGUE,
   },
+  "159.0.8154.58.8": {
+    offset: 0x156a3800 - 0x1000,
+    prologue: NEW_PROLOGUE,
+  },
 };
 const PATCH_OPCODE = Buffer.from([0xc3]);
 const cacheDir =
